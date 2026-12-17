@@ -1,0 +1,7 @@
+astroquery
+astropy
+numpy
+pandas
+pillow
+requests
+tqdm

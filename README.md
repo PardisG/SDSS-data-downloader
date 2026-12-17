@@ -1,32 +1,18 @@
-# 🌌 SDSS Image Downloader
+# SDSS Data Downloader
 
-A fully standalone, command-line Python tool for downloading galaxy images from the Sloan Digital Sky Survey (SDSS) — designed for astronomers, machine learning practitioners, and students.
+A standalone Python CLI and notebook utility for querying and downloading galaxy images, optical spectra, and catalog tables from the **Sloan Digital Sky Survey (SDSS DR18)** via `astroquery` and the SDSS SkyServer SQL API.
 
-Created by **Pardis**  
-_MSc Astronomy & Astrophysics, Kharazmi University_  
+**Author:** Pardis Garavand (M.Sc. Candidate in Astronomy & Astrophysics, Kharazmi University)
 
+## Features
+- **Images:** Query SDSS objects (Galaxies, Stars, QSOs) with optional galaxy morphology filtering (`fracDeV_r` for elliptical-like vs. spiral-like samples) and download cutouts in `FITS`, normalized `PNG`, or both (with `SkyView` fallback).
+- **Spectra:** Fetch optical spectra in `FITS` format by Plate, MJD, and Fiber ID.
+- **Catalogs:** Download structured tabular catalogs (`CSV`, `FITS`, or `JSON`) using preset astronomical queries or custom SkyServer SQL.
+- **Environment-Aware Storage:** Works locally or inside Google Colab / Google Drive.
 
----
-
-## 🚀 Overview
-
-This script allows you to quickly and interactively download astronomical images from the SDSS without requiring any dataset or prior knowledge of coordinates.
-
-Whether you're building a machine learning model, conducting morphological classification, or simply exploring sky data — this tool gives you fast, flexible access to FITS and PNG galaxy images.
-
----
-
-## 🔧 Features
-
-- ✅ No CSV or galaxy catalog required  
-- ✅ Random sky sampling via SDSS API  
-- ✅ Choose number of images, format (PNG/FITS/Both), band, resolution  
-- ✅ Save to Google Drive, Colab, or local directory  
-- ✅ Minimal dependencies, 100% Python  
-
----
-
-## 🖥️ How It Works
+## Installation
 
 ```bash
-$ python sdss_downloader_cli.py
+git clone [https://github.com/PardisG/SDSS-data-downloader.git](https://github.com/PardisG/SDSS-data-downloader.git)
+cd SDSS-data-downloader
+pip install -r requirements.txt

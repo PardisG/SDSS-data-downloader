@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 SDSS Data Downloader
-Author: Pardis Garavand 
+Author: Pardis Garavand
 
 A standalone interactive Python tool for downloading galaxy images, optical
 spectra, and catalog tables from the Sloan Digital Sky Survey (SDSS DR18)
@@ -350,4 +350,67 @@ def main():
     print("\n--- Step 3: Storage Location ---")
     folder_name = ""
     while not folder_name:
-        folder_name = input("Output folder name or path (e.g., sdss_downloads):
+        folder_name = input("Output folder name or path (e.g., sdss_downloads): ").strip()
+
+    valid_dests = ["1", "3"]
+    print("1. Colab /content")
+    print("2. Google Drive" + (" (Colab only)" if COLAB_ENV else " (Unavailable locally)"))
+    print("3. Local directory")
+    if COLAB_ENV:
+        valid_dests.extend(["2", "4"])
+        print("4. Direct browser download (Colab only)")
+
+    dest_choice = ""
+    while dest_choice not in valid_dests:
+        dest_choice = input(f"Choose destination ({'/'.join(valid_dests)}): ").strip()
+
+    item_data = None
+    item_filename = ""
+
+    if data_type_choice == "2":
+        item_data = get_sdss_spectrum_req(plate, mjd, fiberid)
+        if item_data is None:
+            return
+        item_filename = f"spectrum_{plate}-{mjd}-{fiberid}.fits"
+    elif data_type_choice == "3":
+        catalog_table = get_sdss_catalog_data_req(catalog_sql_query)
+        if catalog_table is None:
+            return
+        if output_format_choice == 1:
+            item_data, item_filename = catalog_table, "catalog_data.csv"
+        elif output_format_choice == 2:
+            item_data, item_filename = catalog_table, "catalog_data.fits"
+        elif output_format_choice == 3:
+            records = catalog_table.to_pandas().to_dict(orient="records")
+            item_data = json.dumps(records, ensure_ascii=False, indent=4).encode("utf-8")
+            item_filename = "catalog_data.json"
+
+    if dest_choice == "1":
+        save_path = f"/content/{folder_name}"
+    elif dest_choice == "2":
+        if not os.path.exists("/content/drive/MyDrive"):
+            drive.mount("/content/drive")
+        save_path = f"/content/drive/MyDrive/{folder_name}"
+    else:
+        save_path = folder_name
+
+    os.makedirs(save_path, exist_ok=True)
+
+    if data_type_choice == "1":
+        count = download_images_to_path(ra_decs_list, image_band, image_size, output_format_choice, save_path)
+    else:
+        count = save_single_item(item_data, item_filename, save_path, data_type_choice, output_format_choice)
+
+    if dest_choice == "4" and COLAB_ENV and count > 0:
+        if data_type_choice == "1":
+            zip_name = f"{folder_name}_sdss_images.zip"
+            os.system(f"zip -r {zip_name} {save_path}")
+            files.download(zip_name)
+        else:
+            files.download(os.path.join(save_path, item_filename))
+
+    print(f"\nDone. Successfully processed {count} item(s). Saved in: {save_path}")
+
+
+if __name__ == "__main__":
+    main()
